@@ -1,0 +1,17 @@
+.sparkline {
+  display: block;
+  flex: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.peak {
+  fill: var(--chart-threshold);
+  stroke: var(--surface);
+  stroke-width: 1;
+}

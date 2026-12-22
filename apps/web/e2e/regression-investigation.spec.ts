@@ -47,3 +47,17 @@ test("dashboard → service → metric chart → deployment correlation → aler
   await expect(page.getByRole("main").locator("header").getByText("Acknowledged")).toBeVisible();
   await expect(page.getByText("gt 5 for 180s")).toBeVisible();
 });
+
+test("a first-time visitor gets the answer on the landing page, and can replay it", async ({ page }) => {
+  await page.goto("/");
+  const story = page.getByRole("region", { name: "Payments API started failing 4 minutes after v2.14.0 shipped" });
+  await expect(story).toBeVisible();
+
+  await story.getByRole("button", { name: "Replay the incident" }).click();
+  await expect(story.getByText("past the limit")).toBeVisible();
+  await expect(story.getByRole("button", { name: "Replay the incident" })).toBeVisible({ timeout: 20_000 });
+
+  await story.getByRole("link", { name: "Inspect the full chart" }).click();
+  await expect(page.getByRole("heading", { name: /error_rate_pct/ })).toBeVisible();
+  await expect(page.getByText("v2.14.0")).toBeVisible();
+});

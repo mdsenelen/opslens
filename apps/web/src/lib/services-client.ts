@@ -1,6 +1,7 @@
 import {
   paginatedSchema,
   serviceDetailSchema,
+  serviceHealthSchema,
   serviceListItemSchema,
   type EnvironmentName,
 } from "@opslens/shared-types";
@@ -9,6 +10,8 @@ import { fetchApi, toQueryString, type ApiError } from "./api-client";
 
 export type ServiceListItem = z.infer<typeof serviceListItemSchema>;
 export type ServiceDetail = z.infer<typeof serviceDetailSchema>;
+
+export type ServiceHealth = z.infer<typeof serviceHealthSchema>;
 
 export type ServiceListQuery = {
   q?: string;
@@ -28,4 +31,8 @@ export async function getServices(query: ServiceListQuery = {}): Promise<Service
 
 export async function getService(serviceId: string): Promise<ServiceDetail | ApiError> {
   return fetchApi(`/api/services/${serviceId}`, serviceDetailSchema);
+}
+
+export async function getServiceHealth(): Promise<ServiceHealth | ApiError> {
+  return fetchApi("/api/services/health", serviceHealthSchema);
 }

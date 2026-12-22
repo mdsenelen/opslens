@@ -32,7 +32,7 @@ export function renderWithNavigation(ui: ReactElement, initialSearch = ""): Rend
     );
     nav.push = pushRef.current;
 
-    vi.mocked(useRouter).mockReturnValue({ push: pushRef.current } as unknown as ReturnType<typeof useRouter>);
+    vi.mocked(useRouter).mockReturnValue({ push: pushRef.current, refresh: vi.fn() } as unknown as ReturnType<typeof useRouter>);
     vi.mocked(usePathname).mockReturnValue("/");
     vi.mocked(useSearchParams).mockReturnValue(search as ReturnType<typeof useSearchParams>);
 

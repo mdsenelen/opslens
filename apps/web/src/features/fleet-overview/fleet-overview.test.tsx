@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/lib/services-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/services-client")>();
-  return { ...actual, getServices: vi.fn() };
+  return { ...actual, getServices: vi.fn(), getServiceHealth: vi.fn(async () => ({ items: [] })) };
 });
 
 vi.mock("@/lib/realtime-client", () => ({ useRealtimeAlerts: vi.fn(() => "open"), useConnectionAnnouncements: vi.fn() }));
@@ -67,6 +67,22 @@ describe("FleetOverview", () => {
     renderWithNavigation(<FleetOverview initialData={response([service({ activeAlertCount: 0 })])} />);
     const cell = screen.getByRole("cell", { name: "0" });
     expect(cell.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+  });
+
+  it("shows each service's latest values and last release, and says so when there are none", () => {
+    const health = {
+      items: [
+        {
+          serviceId: service().id,
+          metrics: [{ metricId: "m1", name: "error_rate_pct", unit: "percent", threshold: 5, latest: 0.42, buckets: [0.4, 9, 0.4] }],
+          lastDeployment: { id: "d1", version: "v2.14.0", deployedAt: "2026-01-01T09:40:00.000Z" },
+        },
+      ],
+    };
+    renderWithNavigation(<FleetOverview initialData={response([service()])} initialHealth={health} />);
+    expect(screen.getByRole("cell", { name: "0.4%" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "v2.14.0 1 Jan, 09:40 UTC" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "No data" })).toBeInTheDocument(); // latency was not reported
   });
 
   it("renders the empty state when the filtered list has no items", () => {

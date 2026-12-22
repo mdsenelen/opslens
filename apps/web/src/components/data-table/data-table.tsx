@@ -8,6 +8,8 @@ export type Column<T> = {
   key: string;
   header: string;
   render: (row: T) => ReactNode;
+  /** A second, quieter line under the cell, kept outside the row link. */
+  renderNote?: (row: T) => ReactNode;
   sortable?: boolean;
 };
 
@@ -69,6 +71,7 @@ export function DataTable<T extends { id: string }>({
                 ) : (
                   col.render(row)
                 )}
+                {col.renderNote?.(row)}
               </td>
             ))}
           </tr>

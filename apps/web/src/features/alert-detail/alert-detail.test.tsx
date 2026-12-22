@@ -5,6 +5,8 @@ import { getAlert, type AlertDetail as AlertDetailData } from "@/lib/alerts-clie
 import { useConnectionAnnouncements, useRealtimeAlerts, type RealtimeConnectionState } from "@/lib/realtime-client";
 import { AlertDetail } from "./alert-detail";
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
 vi.mock("@/lib/alerts-client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/alerts-client")>();
   return { ...actual, getAlert: vi.fn() };
