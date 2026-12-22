@@ -19,8 +19,12 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: { default: "OpsLens", template: "%s · OpsLens" },
-  description: "Investigate whether a recent deployment lines up with a real regression in a service.",
+  description: "Did a release just break something? OpsLens matches every alert with the release that went out just before it. Live demo with simulated data.",
 };
+
+// The free API host sleeps when idle and can take around a minute to wake.
+// Rendering waits for it (loading.tsx explains why) instead of giving up.
+export const maxDuration = 120;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -50,6 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </NavLink>
               <NavLink href="/alerts">Alerts</NavLink>
               <NavLink href="/deployments">Deployments</NavLink>
+              <NavLink href="/about">How it works</NavLink>
             </nav>
           </header>
           {/* tabIndex={-1}: a plain <main> isn't natively focusable, so
