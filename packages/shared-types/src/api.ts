@@ -50,6 +50,42 @@ export const alertListQuerySchema = paginationQuerySchema.extend({ serviceId: z.
 export const alertListItemSchema = alertSchema.extend({ severity: alertSeveritySchema, metricName: z.string(), serviceName: z.string(), environmentName: environmentNameSchema });
 export const alertDetailSchema = alertListItemSchema.extend({ rule: z.object({ metricId: z.uuid(), comparator: z.enum(["gt", "gte", "lt", "lte"]), threshold: z.number(), durationSeconds: z.number().int().positive() }) });
 
+/**
+ * What one alert lines up with: the release that went out shortly before the
+ * metric crossed its limit, how far the metric moved, and what was shipped
+ * before it recovered. Everything is derived from stored points and
+ * deployments. It is a correlation in time, not a proof of cause.
+ */
+const impactDeploymentSchema = deploymentSchema.pick({ id: true, version: true, deployedAt: true });
+export const alertImpactSchema = z.object({
+  alertId: z.uuid(),
+  breach: z.object({
+    startedAt: z.iso.datetime(),
+    endedAt: z.iso.datetime().nullable(),
+    baseline: z.number().nullable(),
+    worst: z.number(),
+  }).nullable(),
+  suspect: impactDeploymentSchema.nullable(),
+  followUp: impactDeploymentSchema.extend({ isRollback: z.boolean() }).nullable(),
+  points: z.array(z.object({ ts: z.iso.datetime(), value: z.number() })),
+});
+
+/** Production health per service: every metric over the last 12 hours, worst value per 10-minute bucket. */
+export const serviceHealthSchema = z.object({
+  items: z.array(z.object({
+    serviceId: z.uuid(),
+    metrics: z.array(z.object({
+      metricId: z.uuid(),
+      name: z.string(),
+      unit: z.string(),
+      threshold: z.number().nullable(),
+      latest: z.number(),
+      buckets: z.array(z.number()),
+    })),
+    lastDeployment: impactDeploymentSchema.nullable(),
+  })),
+});
+
 export const deploymentListQuerySchema = paginationQuerySchema.extend({ start: isoQuery.optional(), end: isoQuery.optional(), serviceId: z.uuid().optional(), environment: environmentNameSchema.optional(), status: deploymentStatusSchema.optional(), sort: z.literal("deployedAt").default("deployedAt"), order: z.enum(["asc", "desc"]).default("desc") }).superRefine((value, ctx) => {
   if ((value.start && !value.end) || (!value.start && value.end)) ctx.addIssue({ code: "custom", path: ["start"], message: "start and end must be provided together" });
   if (value.start && value.end) {

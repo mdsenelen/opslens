@@ -9,6 +9,10 @@ export type EvaluationRule = { comparator: AlertComparator; threshold: number; d
 // current.
 export const DEFAULT_RECENCY_TOLERANCE_MS = 90_000;
 
+export function violates(rule: Pick<EvaluationRule, "comparator" | "threshold">, value: number): boolean {
+  return { gt: value > rule.threshold, gte: value >= rule.threshold, lt: value < rule.threshold, lte: value <= rule.threshold }[rule.comparator];
+}
+
 /**
  * A rule fires only when the complete trailing duration is represented by
  * observed violating points spanning its start and end. Missing data is
@@ -22,7 +26,6 @@ export const DEFAULT_RECENCY_TOLERANCE_MS = 90_000;
  */
 export function evaluateRule(rule: EvaluationRule, points: EvaluationPoint[], evaluatedAt: Date, recencyToleranceMs = DEFAULT_RECENCY_TOLERANCE_MS): boolean {
   const start = evaluatedAt.getTime() - rule.durationSeconds * 1000;
-  const violates = (value: number) => ({ gt:value > rule.threshold, gte:value >= rule.threshold, lt:value < rule.threshold, lte:value <= rule.threshold })[rule.comparator];
   const window = points.filter((point) => point.ts.getTime() >= start && point.ts.getTime() <= evaluatedAt.getTime()).sort((a,b) => a.ts.getTime()-b.ts.getTime());
-  return window.length > 0 && window[0]!.ts.getTime() <= start && window.at(-1)!.ts.getTime() >= evaluatedAt.getTime() - recencyToleranceMs && window.every((point) => violates(point.value));
+  return window.length > 0 && window[0]!.ts.getTime() <= start && window.at(-1)!.ts.getTime() >= evaluatedAt.getTime() - recencyToleranceMs && window.every((point) => violates(rule, point.value));
 }
