@@ -8,5 +8,10 @@ dist/
 .DS_Store
 coverage/
 
-# Local Claude Code settings and skills
-.claude/
+# Local Claude Code settings and skills, except the shared ones
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/visitor-review/

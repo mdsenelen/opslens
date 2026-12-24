@@ -2,17 +2,20 @@
 
 [![CI](https://github.com/mdsenelen/opslens/actions/workflows/ci.yml/badge.svg)](https://github.com/mdsenelen/opslens/actions/workflows/ci.yml)
 
-Did a recent deploy line up with a real regression in this service, in this
-environment? OpsLens answers that one question for a small fleet. It puts a
-service's metric, its alert threshold and its deployments on one chart, and
-links from the alert straight back to it.
+**[Open the live demo](https://opslens-sigma.vercel.app)** (the free server
+sleeps when idle, so the first visit can take about a minute)
+
+Did a release just break something? OpsLens answers that one question for a
+small team. When an alert opens, it finds the release that went out just
+before the problem began, and shows what it did to the service and what
+fixed it, on one timeline that can be replayed.
 
 The data is simulated, but it is live: when hosted, the API writes new
 metric points every minute, and every 3 hours a release goes out on one of
 the services, its error rate spikes, the alert evaluator fires real alerts,
 and a rollback recovers it. See [Live data](#live-data).
 
-![Metric chart: Payments API error rate in production, with the v2.14.0 deployment marker and the alert threshold overlaid](docs/screenshots/metric-chart.png)
+![Landing page: "Payments API started failing 4 minutes after v2.14.0 shipped", with the error rate, the release marker and the alert limit on one chart](docs/screenshots/fleet-overview.png)
 
 **Read next:** the [case study](docs/case-study.md) (decisions, evidence,
 limits, about five minutes) · the [planning blueprint](docs/spec/00-overview.md)
@@ -32,6 +35,9 @@ limits, about five minutes) · the [planning blueprint](docs/spec/00-overview.md
 | 9 | Visual design system, demo-path fixes, [case study](docs/case-study.md) |
 | After 9 | Live simulated data, live chart ranges, hosting config ([deployment guide](docs/deployment.md)) |
 | After 9 | Dashboard redesign: neutral palette, flat bordered surfaces, left sidebar navigation ([accessibility re-check](docs/accessibility-report.md#after-phase-9-the-dashboard-redesign)) |
+| After 9 | The landing page answers the question itself: matched release, incident replay, fleet health, "How it works" page |
+
+What comes next is in the [backlog](docs/backlog.md).
 
 ## Stack
 
@@ -47,21 +53,21 @@ Recharts, TanStack Query, WebSockets, Tailwind), are in the
 
 ## The demo path
 
-Locally, against the seed: fleet overview → **Payments API** (flagged with an active alert) →
-`error_rate_pct` in **production** → the spike, with the `v2.14.0` deployment
-marker just before it and the alert threshold overlaid → the alert's detail,
-whose **Open the metric chart** link goes back to the chart centred on the
-alert.
+The landing page opens with the newest critical production alert, told as a
+story: which release went out just before it, how far the metric moved, and
+when it recovered. **Replay the incident** walks through it minute by
+minute (or drag the slider). From there, **Inspect the full chart** opens
+the metric with every deployment and the alert threshold, and **See the
+alert and its rule** opens the alert.
 
-| Fleet overview | Alert detail |
+| Metric chart | Alert detail |
 | --- | --- |
-| ![Fleet overview](docs/screenshots/fleet-overview.png) | ![Alert detail](docs/screenshots/alert-detail.png) |
+| ![Metric chart](docs/screenshots/metric-chart.png) | ![Alert detail](docs/screenshots/alert-detail.png) |
 
 Light and dark themes follow the operating system
 ([dark screenshot](docs/screenshots/metric-chart-dark.png)).
 
-On the hosted demo the incident changes service every 3 hours, so start
-from **Alerts**: open the newest alert and follow **Open the metric chart**.
+On the hosted demo the incident changes service every 3 hours.
 
 ![A live incident: Checkout API's error rate spikes after release v3.95.8 ships and recovers after the rollback to v3.95.7](docs/screenshots/live-incident.png)
 
@@ -143,8 +149,9 @@ SIMULATION_ENABLED=true pnpm dev:api   # backfills 24 hours on start
 
 ## Backend API
 
-`GET /api/services`, `/services/:serviceId`, `/metrics`,
-`/metrics/:metricId/points`, `/alerts`, `/alerts/:alertId`, `/deployments`,
+`GET /api/services`, `/services/health`, `/services/:serviceId`, `/metrics`,
+`/metrics/:metricId/points`, `/alerts`, `/alerts/:alertId`,
+`/alerts/:alertId/impact`, `/deployments`,
 `/deployments/:deploymentId`, and `/realtime/stream` (SSE).
 
 - Lists are paginated with a maximum of 100 rows and an allowlisted sort. An
@@ -152,6 +159,10 @@ SIMULATION_ENABLED=true pnpm dev:api   # backfills 24 hours on start
 - Metric points are bounded: at most a seven-day window and 1,000 points per
   request. A metric with no points in an environment returns `200` with an
   empty array, not a 404.
+- `/alerts/:alertId/impact` matches an alert to a release: it walks back
+  from the alert to the first reading past the limit, then takes the last
+  successful release in the hour before that. This is a match in time, not
+  proof of cause, and the interface says so.
 - Alert evaluation runs once a minute in the API process. A rule fires only
   when every point in its trailing window violates the threshold, the window
   is fully covered, and the newest point is recent. A partial unique index
@@ -185,7 +196,7 @@ code under `infra/`, and a module may use `infra/` but never another module.
 | API unit, contract and validation | `pnpm --filter @opslens/api test` | nothing |
 | API integration (real SQL, including the live simulation tick) | `pnpm --filter @opslens/api test:integration` | migrated Postgres |
 | Web components (Vitest, Testing Library) | `pnpm --filter @opslens/web test` | nothing |
-| E2E (Playwright): demo journey, keyboard-only journey, SSE reconnection, axe scans in light and dark | `pnpm --filter @opslens/web test:e2e` | migrated and seeded Postgres |
+| E2E (Playwright): landing-page story, demo journey, keyboard-only journey, SSE reconnection, axe scans in light and dark | `pnpm --filter @opslens/web test:e2e` | migrated and seeded Postgres |
 
 The E2E specs live in `apps/web/e2e/`: the demo journey
 (`regression-investigation`), the keyboard-only pass (`keyboard-navigation`),
@@ -213,3 +224,15 @@ All three jobs (`checks`, `integration`, `e2e`) passed on
 [pull request #2](https://github.com/mdsenelen/opslens/pull/2), the first CI
 run to include the keyboard and axe suites. Phone-width axe scans were a
 one-off local check and are not part of CI.
+
+## Working on it with Claude Code
+
+`.claude/` holds the checks that run by themselves in a Claude Code session:
+
+- after each edit, ESLint on that file, including the layer rules;
+- before a task counts as finished, typecheck and the fast tests (skipped
+  when nothing changed since they last passed);
+- in a cloud session, dependencies and a seeded database at the start.
+
+`/visitor-review` does one round of looking at the demo as a stranger and
+fixing the most confusing thing. `/loop /visitor-review` repeats it.

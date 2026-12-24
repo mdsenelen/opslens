@@ -2,7 +2,8 @@
 
 import type { Alert } from "@opslens/shared-types";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useState, type ReactNode } from "react";
 import { LiveIndicator } from "@/components/live-indicator/live-indicator";
 import { PageHeader } from "@/components/page-header/page-header";
 import { Panel } from "@/components/panel/panel";
@@ -37,7 +38,8 @@ function chartHref(alert: AlertDetailData): string {
  * object in place rather than the alerts-list screen's refetch-on-event
  * strategy.
  */
-export function AlertDetail({ alertId, initialData }: { alertId: string; initialData: AlertDetailData | ApiError }) {
+export function AlertDetail({ alertId, initialData, story }: { alertId: string; initialData: AlertDetailData | ApiError; story?: ReactNode }) {
+  const router = useRouter();
   const fetcher = useCallback(() => getAlert(alertId), [alertId]);
   const [state, retry] = useApiResource(fetcher, initialData);
 
@@ -49,9 +51,11 @@ export function AlertDetail({ alertId, initialData }: { alertId: string; initial
       if (alert.id === alertId) {
         setLiveStatus(alert.status);
         announce(`An alert is now ${alert.status}.`);
+        // The story is server-rendered; this re-renders it with the recovery.
+        router.refresh();
       }
     },
-    [alertId, announce],
+    [alertId, announce, router],
   );
   const connectionState = useRealtimeAlerts(serviceId, handleAlertChange, retry);
   useConnectionAnnouncements(connectionState, announce);
@@ -87,6 +91,8 @@ export function AlertDetail({ alertId, initialData }: { alertId: string; initial
       <div aria-live="polite" className={styles.srOnly}>
         {liveAnnouncement}
       </div>
+
+      {story}
 
       <div className={styles.grid}>
         <Panel title="Details">
