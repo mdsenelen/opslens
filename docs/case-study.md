@@ -24,7 +24,7 @@ minutes after `v2.14.0` ships, crosses the alert's `> 5%` rule, and an alert ope
 1. **Fleet overview.** The incident as a story that can be replayed, then all four services; Payments API is the one with an active alert.
 2. **Service detail.** Its metrics, each with the environments it has data in.
 3. **Metric chart.** `error_rate_pct` in production: the spike, a dashed marker labelled `v2.14.0` just before it, and the threshold as a dotted line.
-4. **Alert detail.** The rule (`gt 5 for 180s`), when it fired, and a link back to the chart centred on the alert.
+4. **Alert detail.** The rule ("Error rate above 5% for 3 minutes"), when it fired, and a link back to the chart centred on the alert.
 
 The walk is also the main Playwright test, run once with the mouse and once
 keyboard-only.
