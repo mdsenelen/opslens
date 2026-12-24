@@ -200,7 +200,8 @@ code under `infra/`, and a module may use `infra/` but never another module.
 
 The E2E specs live in `apps/web/e2e/`: the demo journey
 (`regression-investigation`), the keyboard-only pass (`keyboard-navigation`),
-SSE reconnection (`realtime-reconnection`), and the axe scans
+SSE reconnection (`realtime-reconnection`), a visitor in another time zone
+(`hydration`), and the axe scans
 (`accessibility`, every screen in light and dark). Before the first run,
 install the browser once:
 

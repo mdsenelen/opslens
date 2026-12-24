@@ -84,10 +84,7 @@ describe("MetricChart", () => {
       <MetricChart serviceId="33333333-3333-3333-3333-333333333333" metricId="11111111-1111-1111-1111-111111111111" environment="production" start="2026-08-24T00:00:00.000Z" end="2026-08-24T01:00:00.000Z" initialData={response(points)} />,
     );
 
-    // The dates in between are locale-formatted (toLocaleString) and
-    // deliberately not asserted on here — the count/range/latest-value
-    // wording around them is what this test protects.
-    expect(screen.getByText("2 points from", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/2 points from 24 Aug 2026, \d{2}:\d{2} UTC to 24 Aug 2026/)).toBeInTheDocument();
     expect(screen.getByText("ranging 1–9 %. Latest value:", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("9 %")).toBeInTheDocument();
   });

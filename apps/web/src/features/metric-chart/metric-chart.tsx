@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/resource-stat
 import { DeploymentStatusBadge } from "@/components/status-badge/status-badge";
 import { getAlert, getAlerts } from "@/lib/alerts-client";
 import { describeApiError, isApiError, type ApiError } from "@/lib/api-client";
+import { formatUtcDateTime } from "@/lib/metric-format";
 import { getDeployments, type DeploymentListItem } from "@/lib/deployments-client";
 import { getMetricPoints, METRIC_POINT_LIMIT, type MetricPointsResponse } from "@/lib/metrics-client";
 import { defaultTimeRange, presetHours, TIME_RANGE_PRESETS, type TimeRangePreset } from "@/lib/time-range";
@@ -46,7 +47,7 @@ function MetricSummary({ points, unit }: { points: MetricPoint[]; unit: string }
   const { count, earliest, latest, min, max } = summary;
   return (
     <p className={styles.summary}>
-      {count} points from {new Date(earliest.ts).toLocaleString()} to {new Date(latest.ts).toLocaleString()}, ranging {min.value}–{max.value} {unit}. Latest
+      {count} points from {formatUtcDateTime(earliest.ts)} to {formatUtcDateTime(latest.ts)}, ranging {min.value}–{max.value} {unit}. Latest
       value:{" "}
       <strong>
         {latest.value} {unit}
@@ -168,7 +169,7 @@ export function MetricChart({
   const windowHours = Math.round((new Date(end).getTime() - new Date(start).getTime()) / 3600_000);
 
   const pointColumns: Column<MetricPoint>[] = [
-    { key: "ts", header: "Timestamp", render: (p) => new Date(p.ts).toLocaleString() },
+    { key: "ts", header: "Timestamp", render: (p) => formatUtcDateTime(p.ts) },
     { key: "value", header: `Value (${unit})`, render: (p) => String(p.value) },
   ];
 
@@ -281,7 +282,7 @@ export function MetricChart({
                 <code className={styles.version}>{d.version}</code>
                 <DeploymentStatusBadge status={d.status} />
                 <time dateTime={d.deployedAt} className={styles.deployedAt}>
-                  {new Date(d.deployedAt).toLocaleString()}
+                  {formatUtcDateTime(d.deployedAt)}
                 </time>
               </li>
             ))}
