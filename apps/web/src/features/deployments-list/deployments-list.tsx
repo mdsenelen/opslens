@@ -8,6 +8,7 @@ import { Panel } from "@/components/panel/panel";
 import { EmptyState, ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { DeploymentStatusBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, isApiError, type ApiError } from "@/lib/api-client";
+import { formatUtcDateTime } from "@/lib/metric-format";
 import { getDeployments, type DeploymentListItem, type DeploymentListResponse } from "@/lib/deployments-client";
 import { getServices, type ServiceListItem } from "@/lib/services-client";
 import { useApiResource } from "@/lib/use-api-resource";
@@ -46,7 +47,7 @@ export function DeploymentsList({ initialData }: { initialData: DeploymentListRe
     { key: "environmentName", header: "Environment", render: (d) => d.environmentName },
     { key: "version", header: "Version", render: (d) => <code>{d.version}</code> },
     { key: "status", header: "Status", render: (d) => <DeploymentStatusBadge status={d.status} /> },
-    { key: "deployedAt", header: "Deployed at", render: (d) => new Date(d.deployedAt).toLocaleString() },
+    { key: "deployedAt", header: "Deployed at", render: (d) => formatUtcDateTime(d.deployedAt) },
   ];
 
   return (

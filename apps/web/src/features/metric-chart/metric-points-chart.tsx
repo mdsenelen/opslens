@@ -3,6 +3,7 @@
 import "uplot/dist/uPlot.min.css";
 import uPlot from "uplot";
 import { useEffect, useRef } from "react";
+import { formatUtcDay, formatUtcTime } from "@/lib/metric-format";
 import styles from "./metric-points-chart.module.css";
 
 export type SeriesPoint = { ts: number; value: number };
@@ -95,6 +96,12 @@ function annotationsPlugin(getDeployments: () => DeploymentMarker[], getThreshol
   };
 }
 
+/** Clock time, or the date where a tick falls on midnight. */
+export function utcAxisLabel(seconds: number): string {
+  const ms = seconds * 1000;
+  return seconds % 86_400 === 0 ? formatUtcDay(ms) : formatUtcTime(ms);
+}
+
 /**
  * uPlot is not a React component — it owns a canvas imperatively. The
  * instance is created once on mount and updated via setData()/redraw()
@@ -136,7 +143,10 @@ export function MetricPointsChart({
         height: HEIGHT,
         scales: { x: { time: true } },
         series: [{}, { label: unit, stroke: theme.line, width: 2, fill: theme.fill, points: { show: false } }],
-        axes: [axis, { ...axis, size: 56 }],
+        // UTC like every time printed on the page: a local-time axis would
+        // disagree with the deployment list below it.
+        tzDate: (seconds) => uPlot.tzDate(new Date(seconds * 1000), "Etc/UTC"),
+        axes: [{ ...axis, values: (_chart, splits) => splits.map(utcAxisLabel) }, { ...axis, size: 56 }],
         legend: { show: false },
         cursor: { points: { size: 8, fill: theme.line } },
         plugins: [

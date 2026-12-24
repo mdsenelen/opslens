@@ -10,6 +10,7 @@ import { Panel } from "@/components/panel/panel";
 import { ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { SeverityBadge, StatusBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, type ApiError } from "@/lib/api-client";
+import { formatUtcDateTime } from "@/lib/metric-format";
 import { getAlert, type AlertDetail as AlertDetailData } from "@/lib/alerts-client";
 import { useConnectionAnnouncements, useRealtimeAlerts } from "@/lib/realtime-client";
 import { useApiResource } from "@/lib/use-api-resource";
@@ -112,17 +113,17 @@ export function AlertDetail({ alertId, initialData, story }: { alertId: string; 
               </code>
             </dd>
             <dt>Fired at</dt>
-            <dd>{new Date(alert.firedAt).toLocaleString()}</dd>
+            <dd>{formatUtcDateTime(alert.firedAt)}</dd>
             {alert.acknowledgedAt && (
               <>
                 <dt>Acknowledged at</dt>
-                <dd>{new Date(alert.acknowledgedAt).toLocaleString()}</dd>
+                <dd>{formatUtcDateTime(alert.acknowledgedAt)}</dd>
               </>
             )}
             {alert.resolvedAt && (
               <>
                 <dt>Resolved at</dt>
-                <dd>{new Date(alert.resolvedAt).toLocaleString()}</dd>
+                <dd>{formatUtcDateTime(alert.resolvedAt)}</dd>
               </>
             )}
           </dl>

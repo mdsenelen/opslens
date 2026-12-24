@@ -10,6 +10,7 @@ import { Panel } from "@/components/panel/panel";
 import { EmptyState, ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { SeverityBadge, StatusBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, isApiError, type ApiError } from "@/lib/api-client";
+import { formatUtcDateTime } from "@/lib/metric-format";
 import { getAlerts, type AlertListItem, type AlertListResponse } from "@/lib/alerts-client";
 import { useConnectionAnnouncements, useRealtimeAlerts } from "@/lib/realtime-client";
 import { getServices, type ServiceListItem } from "@/lib/services-client";
@@ -67,7 +68,7 @@ export function AlertsList({ initialData }: { initialData: AlertListResponse | A
     { key: "environmentName", header: "Environment", render: (a) => a.environmentName },
     { key: "severity", header: "Severity", render: (a) => <SeverityBadge severity={a.severity} /> },
     { key: "status", header: "Status", render: (a) => <StatusBadge status={a.status} /> },
-    { key: "firedAt", header: "Fired at", render: (a) => new Date(a.firedAt).toLocaleString() },
+    { key: "firedAt", header: "Fired at", render: (a) => formatUtcDateTime(a.firedAt) },
   ];
 
   return (

@@ -19,8 +19,12 @@ export function formatMetricValue(value: number, metricName: string): string {
 const TIME = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 const DAY = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
+const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 export const formatUtcTime = (iso: string | number) => TIME.format(new Date(iso));
 export const formatUtcDay = (iso: string | number) => DAY.format(new Date(iso));
+/** "24 Dec 2026, 09:48 UTC". Use this instead of toLocaleString(), which differs between server and browser. */
+export const formatUtcDateTime = (iso: string) => `${DATE.format(new Date(iso))}, ${formatUtcTime(iso)} UTC`;
 
 export function minutesBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
