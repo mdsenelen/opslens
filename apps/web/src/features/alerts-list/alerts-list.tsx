@@ -10,7 +10,7 @@ import { Panel } from "@/components/panel/panel";
 import { EmptyState, ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { SeverityBadge, StatusBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, isApiError, type ApiError } from "@/lib/api-client";
-import { formatUtcDateTime } from "@/lib/metric-format";
+import { formatUtcDateTime, metricLabel } from "@/lib/metric-format";
 import { getAlerts, type AlertListItem, type AlertListResponse } from "@/lib/alerts-client";
 import { useConnectionAnnouncements, useRealtimeAlerts } from "@/lib/realtime-client";
 import { getServices, type ServiceListItem } from "@/lib/services-client";
@@ -64,7 +64,7 @@ export function AlertsList({ initialData }: { initialData: AlertListResponse | A
 
   const columns: Column<AlertListItem>[] = [
     { key: "serviceName", header: "Service", render: (a) => a.serviceName },
-    { key: "metricName", header: "Metric", render: (a) => <code>{a.metricName}</code> },
+    { key: "metricName", header: "Metric", render: (a) => metricLabel(a.metricName) },
     { key: "environmentName", header: "Environment", render: (a) => a.environmentName },
     { key: "severity", header: "Severity", render: (a) => <SeverityBadge severity={a.severity} /> },
     { key: "status", header: "Status", render: (a) => <StatusBadge status={a.status} /> },
@@ -75,7 +75,7 @@ export function AlertsList({ initialData }: { initialData: AlertListResponse | A
     <div className={styles.page}>
       <PageHeader
         title="Alerts"
-        description="Every alert the evaluator has opened, newest first. Status changes arrive over a live connection, so this list updates without a refresh."
+        description="Every alert that has opened, newest first. The list updates by itself."
         actions={<LiveIndicator state={connectionState} />}
       />
 

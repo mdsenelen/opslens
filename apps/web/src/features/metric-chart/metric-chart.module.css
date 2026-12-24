@@ -4,12 +4,6 @@
   gap: 1.5rem;
 }
 
-.title {
-  font-size: 0.9em;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 .envChip {
   display: inline-flex;
   align-items: center;

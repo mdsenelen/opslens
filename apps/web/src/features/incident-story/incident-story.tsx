@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState, type CSSProperties } from "react";
 import type { Incident } from "@/lib/alerts-client";
-import { formatMetricValue, formatUtcDay, formatUtcTime, metricLabel } from "@/lib/metric-format";
+import { formatLimit, formatMetricValue, formatUtcDay, formatUtcTime, metricLabel } from "@/lib/metric-format";
 import { headline, storySteps } from "./story";
 import styles from "./incident-story.module.css";
 
@@ -100,7 +100,7 @@ export function IncidentStory({ incident, showAlertLink = false }: { incident: I
             <path className={styles.line} d={line} />
           </svg>
           <span className={styles.limitLabel} style={{ top: `${y(alert.rule.threshold)}%` }}>
-            Alert limit {show(alert.rule.threshold)}
+            Alert limit {formatLimit(alert.rule.threshold, alert.metricName)}
           </span>
           {steps.filter((s) => s.tone === "release" && s.at <= now).map((s) => (
             <span key={s.key} className={`${styles.markerLabel} ${s.key === "release" ? styles.before : ""}`} style={{ left: `${x(s.at)}%` }}>

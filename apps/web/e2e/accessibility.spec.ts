@@ -56,9 +56,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(page.getByRole("heading", { name: "Payments API" })).toBeVisible();
       await expectNoViolations(page);
 
-      await page.getByRole("listitem").filter({ hasText: "error_rate_pct" }).getByRole("link", { name: "production" }).click();
-      await expect(page.getByRole("heading", { name: /error_rate_pct/ })).toBeVisible();
-      await expect(page.getByText("Alert threshold:")).toBeVisible();
+      await page.getByRole("listitem").filter({ hasText: "Error rate" }).getByRole("link", { name: "production" }).click();
+      await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
+      await expect(page.getByText("Alert limit:")).toBeVisible();
       await expectNoViolations(page);
 
       // Opening the accessible points-table alternative renders up to 1,000
@@ -70,7 +70,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       await page.getByRole("link", { name: "Alerts" }).click();
       await page.getByRole("table").getByRole("row").filter({ hasText: "Payments API" }).getByRole("link", { name: "Payments API" }).click();
-      await expect(page.getByRole("heading", { name: "error_rate_pct" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
       await expectNoViolations(page);
     });
   });

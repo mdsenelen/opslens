@@ -1,5 +1,5 @@
 import type { Incident } from "@/lib/alerts-client";
-import { formatMetricValue, minutesBetween, plural } from "@/lib/metric-format";
+import { describeLimit, formatDuration, formatMetricValue, minutesBetween, plural } from "@/lib/metric-format";
 
 export type StoryStep = { key: string; at: number; label: string; detail: string; tone: "release" | "bad" | "good"; /** Short text beside the chart marker. */ markerLabel?: string };
 
@@ -36,7 +36,7 @@ export function storySteps({ alert, impact }: Incident): StoryStep[] {
     key: "alert",
     at: Date.parse(alert.firedAt),
     label: "Alert opens",
-    detail: `past ${show(alert.rule.threshold)} for ${plural(Math.round(alert.rule.durationSeconds / 60), "minute")}`,
+    detail: `${describeLimit(alert.rule, alert.metricName)} for ${formatDuration(alert.rule.durationSeconds)}`,
     tone: "bad",
   });
   if (followUp) {

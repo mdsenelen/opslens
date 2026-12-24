@@ -84,7 +84,7 @@ function annotationsPlugin(getDeployments: () => DeploymentMarker[], getThreshol
               ctx.lineTo(u.bbox.left + u.bbox.width, y);
               ctx.stroke();
               ctx.textBaseline = "bottom";
-              const label = `threshold ${threshold}`;
+              const label = "alert limit";
               ctx.fillText(label, u.bbox.left + u.bbox.width - ctx.measureText(label).width - 4 * dpr, y - 4 * dpr);
             }
           }

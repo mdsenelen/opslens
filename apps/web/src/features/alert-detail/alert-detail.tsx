@@ -10,7 +10,7 @@ import { Panel } from "@/components/panel/panel";
 import { ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { SeverityBadge, StatusBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, type ApiError } from "@/lib/api-client";
-import { formatUtcDateTime } from "@/lib/metric-format";
+import { describeLimit, formatDuration, formatUtcDateTime, metricLabel } from "@/lib/metric-format";
 import { getAlert, type AlertDetail as AlertDetailData } from "@/lib/alerts-client";
 import { useConnectionAnnouncements, useRealtimeAlerts } from "@/lib/realtime-client";
 import { useApiResource } from "@/lib/use-api-resource";
@@ -71,7 +71,7 @@ export function AlertDetail({ alertId, initialData, story }: { alertId: string; 
     <div className={styles.page}>
       <PageHeader
         back={{ href: "/alerts", label: "All alerts" }}
-        title={<code className={styles.title}>{alert.metricName}</code>}
+        title={metricLabel(alert.metricName)}
         meta={
           <>
             <StatusBadge status={status} />
@@ -106,11 +106,13 @@ export function AlertDetail({ alertId, initialData, story }: { alertId: string; 
             </dd>
             <dt>Environment</dt>
             <dd>{alert.environmentName}</dd>
+            <dt>Metric</dt>
+            <dd>
+              <code>{alert.metricName}</code>
+            </dd>
             <dt>Rule</dt>
             <dd>
-              <code>
-                {alert.rule.comparator} {alert.rule.threshold} for {alert.rule.durationSeconds}s
-              </code>
+              {metricLabel(alert.metricName)} {describeLimit(alert.rule, alert.metricName)} for {formatDuration(alert.rule.durationSeconds)}
             </dd>
             <dt>Fired at</dt>
             <dd>{formatUtcDateTime(alert.firedAt)}</dd>
@@ -131,7 +133,7 @@ export function AlertDetail({ alertId, initialData, story }: { alertId: string; 
 
         <Panel title="Investigate">
           <p className={styles.investigateText}>
-            Open the metric that fired, three hours either side of the alert, with every deployment in that window and the rule&apos;s threshold drawn on the
+            Open the metric that fired, three hours either side of the alert, with every deployment in that window and the alert limit drawn on the
             chart.
           </p>
           <div className={styles.investigateActions}>
