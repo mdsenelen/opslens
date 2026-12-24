@@ -16,3 +16,43 @@
 .description {
   color: var(--text-muted);
 }
+
+.demoNote {
+  padding: 0.6rem 0.9rem;
+  color: var(--info-fg);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+}
+
+.demoNote a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.metricValue {
+  min-width: 3.75rem;
+  font-weight: 500;
+}
+
+.releasedAt {
+  display: block;
+  color: var(--text-muted);
+}
+
+/* Relative, so the absolutely positioned screen-reader text inside stays
+   within the scroller instead of widening the page. */
+.tableScroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.tableScroll table {
+  min-width: 58rem;
+}

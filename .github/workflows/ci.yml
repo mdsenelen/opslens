@@ -9,6 +9,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# This repository only allows actions made by GitHub or verified in the
+# Marketplace, so pnpm comes from npm instead of pnpm/action-setup. It has to
+# be installed before setup-node, whose pnpm cache calls it.
 jobs:
   # lint/typecheck/test/build — the fast, DB-less checks per
   # docs/spec/09-testing.md's CI section. `test` here excludes
@@ -18,9 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.22.0
+      - run: npm install --global pnpm@11.22.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -56,9 +57,7 @@ jobs:
       DATABASE_URL: postgres://opslens:opslens@localhost:5432/opslens
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.22.0
+      - run: npm install --global pnpm@11.22.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -92,9 +91,7 @@ jobs:
       NEXT_PUBLIC_OPSLENS_API_URL: http://localhost:4000
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 11.22.0
+      - run: npm install --global pnpm@11.22.0
       - uses: actions/setup-node@v4
         with:
           node-version: 22

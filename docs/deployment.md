@@ -62,11 +62,13 @@ next visitor waits while it starts (often around a minute). Nothing is
 lost while it sleeps: on start it writes the minutes it missed and
 replays the alert evaluator over any incident in that gap.
 
-To avoid the wait, set the repository variable `DEMO_API_URL` to the
-Render URL (GitHub: **Settings > Secrets and variables > Actions >
-Variables**). `.github/workflows/keep-demo-awake.yml` then pings the API
-every 10 minutes. Check Render's current free-tier terms before relying
-on this.
+`.github/workflows/keep-demo-awake.yml` pings the API to make that wait
+rarer. It uses this project's own Render URL; for another deployment, set
+the repository variable `DEMO_API_URL` and change the repository name in the
+workflow. GitHub runs scheduled workflows late or skips them, so this does
+not guarantee an awake API. An external uptime monitor that requests
+`/api/ping` every 10 minutes is more dependable. Check Render's current
+free-tier terms before relying on either.
 
 ## What visitors will see
 

@@ -18,10 +18,10 @@ tracing, no query language, no multi-tenant auth.
 ## The demo path
 
 The seed builds one deterministic scenario every time it runs. Payments API's
-error rate in production jumps from under half a percent to about 9% four
+error rate in production jumps from about 2% to about 9% four
 minutes after `v2.14.0` ships, crosses the alert's `> 5%` rule, and an alert opens.
 
-1. **Fleet overview.** Four services; Payments API is the one with an active alert.
+1. **Fleet overview.** The incident as a story that can be replayed, then all four services; Payments API is the one with an active alert.
 2. **Service detail.** Its metrics, each with the environments it has data in.
 3. **Metric chart.** `error_rate_pct` in production: the spike, a dashed marker labelled `v2.14.0` just before it, and the threshold as a dotted line.
 4. **Alert detail.** The rule (`gt 5 for 180s`), when it fired, and a link back to the chart centred on the alert.
@@ -86,9 +86,19 @@ service to host and secure for a demo that has no real data source).
 Locally, and in the E2E suite, the simulation stays off and the seed's
 fixed scenario is unchanged.
 
+**The answer comes first, not the dashboard.** The first version opened on a
+table of four services and left the visitor to find the spike and the
+deployment marker beside it. Now the API matches the release to the alert and
+the landing page states the result in a sentence. Two choices matter there.
+The gap is measured from the first reading past the limit, not from when the
+alert opened, because a rule only fires after several bad minutes. And the
+wording is about timing ("4 minutes after"), because timing is all the data
+shows. The landing chart is plain SVG, so it is in the first HTML the server
+sends; uPlot stays on the investigation chart.
+
 **CSS Modules and design tokens, no component library.** The visual layer is
 one token set in `globals.css` with a separate dark-mode block, and six small
-layout primitives (`PageHeader`, `Panel`, `StatTile`, `LiveIndicator`,
+primitives (`PageHeader`, `Panel`, `Sparkline`, `LiveIndicator`,
 `NavLink`, `DataTable`). The chart reads the same tokens, so it follows the
 theme.
 

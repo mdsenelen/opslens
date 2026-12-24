@@ -1,12 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- pg's untyped row shape is mapped and Zod-serialized at the boundary. */
 import {
-  apiErrorSchema, paginatedSchema, serviceDetailSchema, serviceIdParamsSchema,
+  apiErrorSchema, paginatedSchema, serviceDetailSchema, serviceHealthSchema, serviceIdParamsSchema,
   serviceListItemSchema, serviceListQuerySchema,
 } from "@opslens/shared-types";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import type { Database } from "../../infra/db/pool";
 import { paginate } from "../../infra/db/pagination";
+import { loadServiceHealth } from "./service-health";
 
 const serviceRow = (r: Record<string, any>) => ({ id: r.id, name: r.name, slug: r.slug, description: r.description, createdAt: new Date(r.created_at).toISOString() });
 
@@ -30,6 +31,7 @@ export async function registerServiceRoutes(app: FastifyInstance, db: Database) 
       map: (r: Record<string, any>) => ({ ...serviceRow(r), activeAlertCount: Number(r.active_alert_count) }),
     });
   });
+  typed.get("/services/health", { schema: { response: { 200: serviceHealthSchema } } }, async () => ({ items: await loadServiceHealth(db) }));
   typed.get("/services/:serviceId", { schema: { params: serviceIdParamsSchema, response: { 200: serviceDetailSchema, 400: apiErrorSchema, 404: apiErrorSchema } } }, async (request, reply) => {
     const result = await db.query<Record<string, any>>("SELECT * FROM services WHERE id=$1", [request.params.serviceId]);
     const service = result.rows[0];

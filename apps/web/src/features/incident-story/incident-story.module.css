@@ -1,0 +1,292 @@
+.story {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.open {
+  color: var(--danger-fg);
+}
+
+.over {
+  color: var(--success-fg);
+}
+
+.when {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
+.headline {
+  margin-top: 0.35rem;
+  max-width: 34ch;
+  font-size: clamp(1.4rem, 1.1rem + 1.3vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.readoutLabel {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.readoutValue {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.readoutState {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.isOver {
+  color: var(--danger-fg);
+}
+
+.plot {
+  position: relative;
+  height: 13rem;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.svg * {
+  vector-effect: non-scaling-stroke;
+}
+
+.breach {
+  fill: var(--danger-bg);
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.limit {
+  stroke: var(--chart-threshold);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.marker {
+  stroke: var(--chart-deploy);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.limitLabel,
+.markerLabel {
+  position: absolute;
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.limitLabel {
+  left: 0;
+  padding-left: 0;
+  transform: translateY(-100%);
+  color: var(--chart-threshold);
+}
+
+.markerLabel {
+  top: 0;
+  font-weight: 600;
+  color: var(--chart-deploy);
+}
+
+.before {
+  transform: translateX(-100%);
+}
+
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--chart-line);
+}
+
+.dotOver {
+  background: var(--chart-threshold);
+}
+
+.controls {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 11.5rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.replay:hover {
+  background: var(--accent-hover);
+}
+
+.slider {
+  width: 100%;
+  margin: 0.35rem 0 0;
+  accent-color: var(--accent);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+  gap: 1rem;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  align-content: start;
+  gap: 0.1rem;
+  padding-top: 0.6rem;
+  border-top: 3px solid var(--border-strong);
+  font-size: 0.875rem;
+}
+
+.step time,
+.step span {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.release {
+  border-top-color: var(--chart-deploy);
+}
+
+.bad {
+  border-top-color: var(--chart-threshold);
+}
+
+.good {
+  border-top-color: var(--success-fg);
+}
+
+/* Not reached yet in the replay. The text keeps its contrast; only the
+   step's bar goes quiet. */
+.step[data-reached="false"] {
+  border-top-color: var(--border);
+}
+
+.step[data-reached="false"] strong {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+}
+
+.primary,
+.secondary {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.primary:hover,
+.secondary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.caveat {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 52rem) {
+  .story {
+    padding: 1rem;
+  }
+
+  .replay {
+    width: 100%;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .step {
+    padding: 0 0 0 0.75rem;
+    border-top: 0;
+    border-left: 3px solid var(--border-strong);
+  }
+
+  .release {
+    border-left-color: var(--chart-deploy);
+  }
+
+  .bad {
+    border-left-color: var(--chart-threshold);
+  }
+
+  .good {
+    border-left-color: var(--success-fg);
+  }
+
+  .step[data-reached="false"] {
+    border-left-color: var(--border);
+  }
+
+  .caveat {
+    margin-left: 0;
+  }
+}

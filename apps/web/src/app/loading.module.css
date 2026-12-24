@@ -1,0 +1,20 @@
+.wait {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 34rem;
+  padding-top: 1rem;
+}
+
+/* Shown only when loading is slow, which on the hosted demo means the API
+   is waking up. A CSS delay works before any JavaScript has loaded. */
+.slow {
+  color: var(--text-muted);
+  opacity: 0;
+  animation: appear 0.3s ease 3s forwards;
+}
+
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
