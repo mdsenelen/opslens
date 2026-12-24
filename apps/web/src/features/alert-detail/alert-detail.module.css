@@ -4,11 +4,6 @@
   gap: 1.5rem;
 }
 
-.title {
-  font-size: 0.9em;
-  font-weight: 600;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;

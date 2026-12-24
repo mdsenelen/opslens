@@ -9,7 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/resource-stat
 import { DeploymentStatusBadge } from "@/components/status-badge/status-badge";
 import { getAlert, getAlerts } from "@/lib/alerts-client";
 import { describeApiError, isApiError, type ApiError } from "@/lib/api-client";
-import { formatUtcDateTime } from "@/lib/metric-format";
+import { describeLimit, formatMetricValue, formatUtcDateTime, metricLabel, metricMeaning } from "@/lib/metric-format";
 import { getDeployments, type DeploymentListItem } from "@/lib/deployments-client";
 import { getMetricPoints, METRIC_POINT_LIMIT, type MetricPointsResponse } from "@/lib/metrics-client";
 import { defaultTimeRange, presetHours, TIME_RANGE_PRESETS, type TimeRangePreset } from "@/lib/time-range";
@@ -41,16 +41,16 @@ function summarizePoints(points: MetricPoint[]): { count: number; earliest: Metr
   return { count: points.length, earliest, latest, min, max };
 }
 
-function MetricSummary({ points, unit }: { points: MetricPoint[]; unit: string }) {
+function MetricSummary({ points, metricName }: { points: MetricPoint[]; metricName: string }) {
   const summary = summarizePoints(points);
   if (!summary) return null;
   const { count, earliest, latest, min, max } = summary;
   return (
     <p className={styles.summary}>
-      {count} points from {formatUtcDateTime(earliest.ts)} to {formatUtcDateTime(latest.ts)}, ranging {min.value}–{max.value} {unit}. Latest
-      value:{" "}
+      {count} points from {formatUtcDateTime(earliest.ts)} to {formatUtcDateTime(latest.ts)}, between {formatMetricValue(min.value, metricName)} and{" "}
+      {formatMetricValue(max.value, metricName)}. Latest value:{" "}
       <strong>
-        {latest.value} {unit}
+        {formatMetricValue(latest.value, metricName)}
       </strong>
       .
     </p>
@@ -150,7 +150,7 @@ export function MetricChart({
       if (!match) return;
       const detail = await getAlert(match.id);
       if (cancelled || isApiError(detail)) return;
-      setThreshold({ value: detail.rule.threshold, label: `${detail.rule.comparator} ${detail.rule.threshold}`, metricName });
+      setThreshold({ value: detail.rule.threshold, label: describeLimit(detail.rule, metricName), metricName });
     })();
     return () => {
       cancelled = true;
@@ -162,6 +162,7 @@ export function MetricChart({
   // rows (metricPointsQuerySchema's cap) costs nothing until a keyboard/
   // screen-reader user actually opens the <details>.
   const [tableOpen, setTableOpen] = useState(false);
+  const label = metricName ? metricLabel(metricName) : "Metric";
   const unit = state.status === "ready" ? state.data.metric.unit : "";
   // Which preset (if any) the current window corresponds to, so the
   // segmented control can show it as pressed. Derived from the URL-backed
@@ -177,11 +178,12 @@ export function MetricChart({
     <div className={styles.page}>
       <PageHeader
         back={{ href: `/services/${serviceId}`, label: "Back to service" }}
-        title={<code className={styles.title}>{metricName ?? "Metric"}</code>}
+        title={label}
+        description={metricName && metricMeaning(metricName)}
         meta={
           <>
             <span className={styles.envChip}>{environment}</span>
-            {state.status === "ready" && <span>Unit: {state.data.metric.unit}</span>}
+            {state.status === "ready" && <code>{state.data.metric.name}</code>}
             {range && <span>Updates every minute</span>}
           </>
         }
@@ -215,7 +217,7 @@ export function MetricChart({
             <ul className={styles.legend}>
               <li>
                 <span aria-hidden="true" className={`${styles.swatch} ${styles.swatchSeries}`} />
-                {state.data.metric.name} <span className={styles.legendHint}>(solid line)</span>
+                {label} <span className={styles.legendHint}>(solid line)</span>
               </li>
               {deployments.length > 0 && (
                 <li>
@@ -226,7 +228,7 @@ export function MetricChart({
               {displayedThreshold && (
                 <li>
                   <span aria-hidden="true" className={`${styles.swatch} ${styles.swatchThreshold}`} />
-                  Alert threshold: <strong>{displayedThreshold.label}</strong> {state.data.metric.unit}{" "}
+                  Alert limit: <strong>{displayedThreshold.label}</strong>{" "}
                   <span className={styles.legendHint}>(dotted horizontal line)</span>
                 </li>
               )}
@@ -237,7 +239,7 @@ export function MetricChart({
               threshold={displayedThreshold}
               unit={state.data.metric.unit}
             />
-            <MetricSummary points={state.data.points} unit={state.data.metric.unit} />
+            <MetricSummary points={state.data.points} metricName={state.data.metric.name} />
             {state.data.points.length >= METRIC_POINT_LIMIT && (
               // Said out loud rather than leaving the axis to imply the whole
               // window is shown: at the cap, the oldest part of the range is
@@ -258,11 +260,11 @@ export function MetricChart({
                 // scroll it. This gets the same :focus-visible outline as
                 // every other focusable element (globals.css's
                 // [tabindex]:focus-visible rule).
-                <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={`${metricName ?? "Metric"} data table, scrollable`}>
+                <div className={styles.tableScroll} tabIndex={0} role="region" aria-label={`${label} data table, scrollable`}>
                   <DataTable
                     columns={pointColumns}
                     rows={[...state.data.points].sort((a, b) => new Date(a.ts).getTime() - new Date(b.ts).getTime())}
-                    caption={`${metricName ?? "Metric"} in ${environment}, chronological`}
+                    caption={`${label} in ${environment}, chronological`}
                   />
                 </div>
               )}

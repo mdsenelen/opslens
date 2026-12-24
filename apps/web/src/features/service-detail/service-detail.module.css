@@ -50,22 +50,21 @@
 }
 
 .metricInfo {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  display: grid;
+  gap: 0.15rem;
 }
 
 .metricName {
   font-weight: 500;
 }
 
+.metricId {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  color: var(--text-subtle);
+}
+
 .metricUnit {
-  padding: 0.1rem 0.4rem;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  font-size: 0.75rem;
   color: var(--text-muted);
 }
 

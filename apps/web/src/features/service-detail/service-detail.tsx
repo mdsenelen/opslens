@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/page-header/page-header";
 import { Panel } from "@/components/panel/panel";
 import { EmptyState, ErrorState, LoadingState } from "@/components/resource-status/resource-status";
 import { describeApiError, type ApiError } from "@/lib/api-client";
+import { metricLabel, metricMeaning } from "@/lib/metric-format";
 import { getService, type ServiceDetail as ServiceDetailData } from "@/lib/services-client";
 import { useApiResource } from "@/lib/use-api-resource";
 import styles from "./service-detail.module.css";
@@ -59,7 +60,7 @@ export function ServiceDetail({ serviceId, initialData }: { serviceId: string; i
         }
       />
 
-      <Panel title="Metrics" description="Pick a metric and an environment to open its chart, with deployments and the alert threshold overlaid.">
+      <Panel title="Metrics" description="Pick a metric and an environment to open its chart, with every deployment and the alert limit drawn on it.">
         {metrics.length === 0 ? (
           <EmptyState message="No metrics defined for this service." />
         ) : (
@@ -67,8 +68,10 @@ export function ServiceDetail({ serviceId, initialData }: { serviceId: string; i
             {metrics.map((metric) => (
               <li key={metric.id} className={styles.metric}>
                 <div className={styles.metricInfo}>
-                  <code className={styles.metricName}>{metric.name}</code>
-                  <span className={styles.metricUnit}>{metric.unit}</span>
+                  <span className={styles.metricName}>
+                    {metricLabel(metric.name)} <code className={styles.metricId}>{metric.name}</code>
+                  </span>
+                  <span className={styles.metricUnit}>{metricMeaning(metric.name) ?? `Measured in ${metric.unit}`}</span>
                 </div>
                 {environments.length === 0 ? (
                   <span className={styles.noEnv}>No environment data yet</span>

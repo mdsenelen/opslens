@@ -40,13 +40,13 @@ test("keyboard-only pass: dashboard → service → metric chart → deployment 
 
   await expect(page.getByRole("heading", { name: "Payments API" })).toBeVisible();
 
-  const productionLink = page.getByRole("listitem").filter({ hasText: "error_rate_pct" }).getByRole("link", { name: "production" });
+  const productionLink = page.getByRole("listitem").filter({ hasText: "Error rate" }).getByRole("link", { name: "production" });
   await tabTo(page, productionLink);
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/services\/.+\/metrics\/.+\?environment=production/);
-  await expect(page.getByRole("heading", { name: /error_rate_pct/ })).toBeVisible();
-  await expect(page.getByText("Alert threshold:")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
+  await expect(page.getByText("Alert limit:")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Deployments in this window" })).toBeVisible();
   await expect(page.getByText("v2.14.0")).toBeVisible();
 
@@ -60,9 +60,9 @@ test("keyboard-only pass: dashboard → service → metric chart → deployment 
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/alerts\/.+/);
-  await expect(page.getByRole("heading", { name: "error_rate_pct" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
   // Scoped to the page header: "Acknowledged at" in the details list
   // would otherwise also match.
   await expect(page.getByRole("main").locator("header").getByText("Acknowledged")).toBeVisible();
-  await expect(page.getByText("gt 5 for 180s")).toBeVisible();
+  await expect(page.getByText("Error rate above 5% for 3 minutes")).toBeVisible();
 });

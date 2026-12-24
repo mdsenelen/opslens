@@ -85,8 +85,8 @@ describe("MetricChart", () => {
     );
 
     expect(screen.getByText(/2 points from 24 Aug 2026, \d{2}:\d{2} UTC to 24 Aug 2026/)).toBeInTheDocument();
-    expect(screen.getByText("ranging 1–9 %. Latest value:", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText("9 %")).toBeInTheDocument();
+    expect(screen.getByText(/between 1.0% and 9.0%. Latest value:/)).toBeInTheDocument();
+    expect(screen.getByText("9.0%")).toBeInTheDocument();
   });
 
   it("keeps the accessible points table collapsed until opened, then shows the same series as a real table", async () => {

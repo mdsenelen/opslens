@@ -1,3 +1,5 @@
+import type { AlertComparator } from "@opslens/shared-types";
+
 /** Plain-language names for the metrics the demo fleet reports. Unknown metrics keep their own name. */
 const METRIC_LABEL: Record<string, string> = {
   error_rate_pct: "Error rate",
@@ -6,6 +8,35 @@ const METRIC_LABEL: Record<string, string> = {
 
 export function metricLabel(name: string): string {
   return METRIC_LABEL[name] ?? name;
+}
+
+const METRIC_MEANING: Record<string, string> = {
+  error_rate_pct: "The share of requests that failed.",
+  p95_latency_ms: "95 out of 100 requests were answered at least this fast.",
+};
+
+/** One sentence for someone who has never seen this metric, or undefined for an unknown one. */
+export function metricMeaning(name: string): string | undefined {
+  return METRIC_MEANING[name];
+}
+
+/** A configured limit, shown as written in the rule: "5%", not the "5.0%" a measured value gets. */
+export function formatLimit(threshold: number, metricName: string): string {
+  if (metricName.endsWith("_pct")) return `${threshold}%`;
+  if (metricName.endsWith("_ms")) return `${threshold} ms`;
+  return String(threshold);
+}
+
+const COMPARATOR_WORDS: Record<AlertComparator, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
+
+/** "above 5%" */
+export function describeLimit(rule: { comparator: AlertComparator; threshold: number }, metricName: string): string {
+  return `${COMPARATOR_WORDS[rule.comparator]} ${formatLimit(rule.threshold, metricName)}`;
+}
+
+/** "3 minutes", or seconds when it is not a whole number of minutes. */
+export function formatDuration(seconds: number): string {
+  return seconds % 60 === 0 ? plural(seconds / 60, "minute") : plural(seconds, "second");
 }
 
 export function formatMetricValue(value: number, metricName: string): string {

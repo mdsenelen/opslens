@@ -15,15 +15,15 @@ test("dashboard → service → metric chart → deployment correlation → aler
   await page.getByRole("link", { name: "Payments API" }).click();
 
   await expect(page.getByRole("heading", { name: "Payments API" })).toBeVisible();
-  await page.getByRole("listitem").filter({ hasText: "error_rate_pct" }).getByRole("link", { name: "production" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Error rate" }).getByRole("link", { name: "production" }).click();
 
   await expect(page).toHaveURL(/\/services\/.+\/metrics\/.+\?environment=production/);
-  await expect(page.getByRole("heading", { name: /error_rate_pct/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
 
   // The alert rule that will fire from this spike (gt 5%, seed.ts) overlaid
   // as a threshold line — and stated as text, per
   // docs/spec/11-accessibility.md ("never conveyed only by a canvas line").
-  await expect(page.getByText("Alert threshold:")).toBeVisible();
+  await expect(page.getByText("Alert limit:")).toBeVisible();
 
   // The deployment marker is drawn on canvas; this list is the same data
   // as accessible text (docs/spec/11-accessibility.md, "Metric chart").
@@ -41,11 +41,11 @@ test("dashboard → service → metric chart → deployment correlation → aler
     .click();
 
   await expect(page).toHaveURL(/\/alerts\/.+/);
-  await expect(page.getByRole("heading", { name: "error_rate_pct" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
   // Scoped to the page header: "Acknowledged at" in the details list
   // would otherwise also match.
   await expect(page.getByRole("main").locator("header").getByText("Acknowledged")).toBeVisible();
-  await expect(page.getByText("gt 5 for 180s")).toBeVisible();
+  await expect(page.getByText("Error rate above 5% for 3 minutes")).toBeVisible();
 });
 
 test("a first-time visitor gets the answer on the landing page, and can replay it", async ({ page }) => {
@@ -58,6 +58,6 @@ test("a first-time visitor gets the answer on the landing page, and can replay i
   await expect(story.getByRole("button", { name: "Replay the incident" })).toBeVisible({ timeout: 20_000 });
 
   await story.getByRole("link", { name: "Inspect the full chart" }).click();
-  await expect(page.getByRole("heading", { name: /error_rate_pct/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
   await expect(page.getByText("v2.14.0")).toBeVisible();
 });
