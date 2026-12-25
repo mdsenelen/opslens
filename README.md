@@ -45,6 +45,7 @@ What comes next is in the [backlog](docs/backlog.md).
 | --- | --- |
 | `apps/web` | Next.js 16 (App Router), React 19, CSS Modules with design tokens, uPlot |
 | `apps/api` | Fastify 5, zod via `fastify-type-provider-zod`, raw `pg`, `node-pg-migrate` |
+| `packages/alert-rules` | when an alert opens and when the problem began, as pure functions; used by the API and by the practice run in the browser |
 | `packages/shared-types` | zod schemas for every entity and wire contract, used by both apps |
 
 The reasons for each choice, and what was rejected (NestJS, an ORM, ECharts or

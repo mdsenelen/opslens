@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { DataTable, type Column } from "@/components/data-table/data-table";
 import { FilterBar, FilterField } from "@/components/filter-bar/filter-bar";
 import { LiveIndicator } from "@/components/live-indicator/live-indicator";
@@ -13,6 +12,7 @@ import { Sparkline } from "@/components/sparkline/sparkline";
 import { AlertCountBadge } from "@/components/status-badge/status-badge";
 import { describeApiError, type ApiError } from "@/lib/api-client";
 import { formatMetricValue, formatUtcDay, formatUtcTime } from "@/lib/metric-format";
+import { RefreshSignal } from "@/lib/refresh-signal";
 import { useConnectionAnnouncements, useRealtimeAlerts } from "@/lib/realtime-client";
 import { getServiceHealth, getServices, type ServiceHealth, type ServiceListItem, type ServiceListResponse } from "@/lib/services-client";
 import { useApiResource } from "@/lib/use-api-resource";
@@ -21,6 +21,8 @@ import { useUrlState } from "@/lib/url-state";
 import styles from "./fleet-overview.module.css";
 
 const LIVE_REFRESH_MS = 60_000;
+/** A normal connection opens well before this; a sleeping server does not. */
+const SLOW_CONNECTION_MS = 3_000;
 const ENVIRONMENTS = ["production", "staging", "development"] as const;
 
 /**
@@ -42,7 +44,6 @@ export function FleetOverview({
   initialHealth?: ServiceHealth | ApiError;
   story?: ReactNode;
 }) {
-  const router = useRouter();
   const { get, set } = useUrlState();
   const q = get("q");
   const environment = get("environment") as (typeof ENVIRONMENTS)[number] | undefined;
@@ -52,12 +53,26 @@ export function FleetOverview({
 
   const [liveAnnouncement, announce] = useLiveAnnouncer();
   const [health, , refreshHealth] = useApiResource(getServiceHealth, initialHealth);
+  const [refreshSignal, setRefreshSignal] = useState(0);
   const refreshAll = useCallback(() => {
     refresh();
     refreshHealth();
-    router.refresh();
-  }, [refresh, refreshHealth, router]);
-  const connectionState = useRealtimeAlerts(undefined, refreshAll, refreshAll);
+    setRefreshSignal((n) => n + 1);
+  }, [refresh, refreshHealth]);
+  // The server may have rendered a saved copy (savedCopy in api-client.ts).
+  // The first connection is the first sign that the API is awake, so it
+  // fetches live data too.
+  const connectionState = useRealtimeAlerts(undefined, refreshAll, refreshAll, { resyncOnFirstConnect: true });
+  const isConnected = connectionState === "open";
+  const [isSlow, setIsSlow] = useState(false);
+  useEffect(() => {
+    if (isConnected) return;
+    const timer = setTimeout(() => setIsSlow(true), SLOW_CONNECTION_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsSlow(false);
+    };
+  }, [isConnected]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (document.visibilityState === "visible") refreshAll();
@@ -65,6 +80,8 @@ export function FleetOverview({
     return () => clearInterval(timer);
   }, [refreshAll]);
   useConnectionAnnouncements(connectionState, announce);
+
+  const isWaking = isSlow && state.status === "ready";
 
   const healthOf = (s: ServiceListItem) => (health.status === "ready" ? health.data.items.find((h) => h.serviceId === s.id) : undefined);
   const metricColumn = (name: string, header: string): Column<ServiceListItem> => ({
@@ -119,7 +136,7 @@ export function FleetOverview({
       <PageHeader
         title="Did a release just break something?"
         description="OpsLens matches every alert with the release that went out just before it, so a small team can decide quickly whether to roll back."
-        actions={<LiveIndicator state={connectionState} />}
+        actions={<LiveIndicator state={isWaking ? "waking" : connectionState} />}
       />
 
       <div aria-live="polite" className="srOnly">
@@ -129,11 +146,20 @@ export function FleetOverview({
       <p className={styles.demoNote}>
         <strong>This is a demo.</strong> The online shop below and its releases are simulated; the alerts are detected from that data as it arrives.{" "}
         <Link href="/about">How it works</Link>
+        <a href="#try-it">Break it yourself</a>
       </p>
 
-      {story}
+      <RefreshSignal value={refreshSignal}>{story}</RefreshSignal>
 
-      <Panel flush title="Fleet overview" description="Production right now, with the last 12 hours beside it. A red dot marks a value past its alert limit.">
+      <Panel
+        flush
+        title="Fleet overview"
+        description={
+          isWaking
+            ? "The last saved numbers. They update by themselves once the live server is awake, in about a minute."
+            : "Production right now, with the last 12 hours beside it. A red dot marks a value past its alert limit."
+        }
+      >
         <div className={styles.filters}>
           <FilterBar>
             <FilterField label="Search" htmlFor="fleet-search">

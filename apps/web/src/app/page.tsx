@@ -1,9 +1,10 @@
 import type { EnvironmentName } from "@opslens/shared-types";
 import type { Metadata } from "next";
 import { FleetOverview } from "@/features/fleet-overview/fleet-overview";
-import { IncidentStory } from "@/features/incident-story/incident-story";
+import { LatestIncident } from "@/features/incident-story/latest-incident";
+import { ReleaseDrill } from "@/features/incident-story/release-drill";
 import { getLatestIncident } from "@/lib/alerts-client";
-import { isApiError } from "@/lib/api-client";
+import { isApiError, savedCopy } from "@/lib/api-client";
 import { getServiceHealth, getServices } from "@/lib/services-client";
 
 // A per-route title (docs/spec/11-accessibility.md's focus-management-on-
@@ -17,12 +18,17 @@ export const metadata: Metadata = { title: { absolute: "OpsLens: did a release j
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; environment?: string }> }) {
   const params = await searchParams;
   const [initialData, initialHealth, incident] = await Promise.all([
-    getServices({ q: params.q, environment: params.environment as EnvironmentName | undefined }),
-    getServiceHealth(),
-    getLatestIncident(),
+    getServices({ q: params.q, environment: params.environment as EnvironmentName | undefined }, savedCopy()),
+    getServiceHealth(savedCopy()),
+    getLatestIncident(savedCopy()),
   ]);
   // Composed here because one feature may not import another. If the story
   // cannot load, the fleet table below reports the API error on its own.
-  const story = incident && !isApiError(incident) ? <IncidentStory key={incident.alert.id} incident={incident} showAlertLink /> : null;
+  const story = (
+    <>
+      <LatestIncident initial={isApiError(incident) ? null : incident} />
+      <ReleaseDrill />
+    </>
+  );
   return <FleetOverview initialData={initialData} initialHealth={initialHealth} story={story} />;
 }

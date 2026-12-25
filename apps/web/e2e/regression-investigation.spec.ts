@@ -61,3 +61,12 @@ test("a first-time visitor gets the answer on the landing page, and can replay i
   await expect(page.getByRole("heading", { name: "Error rate" })).toBeVisible();
   await expect(page.getByText("v2.14.0")).toBeVisible();
 });
+
+test("a visitor can ship a bad release and roll it back", async ({ page }) => {
+  await page.goto("/");
+  const drill = page.getByRole("region", { name: "Break it yourself" });
+  await drill.getByRole("button", { name: "Ship a bad release" }).click();
+  await drill.getByRole("button", { name: "Roll back to v2.14.3" }).click({ timeout: 15_000 });
+  await expect(drill.getByText(/Checkout failed for \d+ minutes/)).toBeVisible({ timeout: 15_000 });
+  await expect(drill.getByText("Rolled back to v2.14.3")).toBeVisible();
+});

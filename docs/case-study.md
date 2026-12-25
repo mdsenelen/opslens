@@ -48,6 +48,15 @@ queries (the open-alert dedup index, time-bounded point reads, pagination
 with an explicit sort allowlist) are easier to review, `EXPLAIN`, and
 defend as SQL than as ORM calls.
 
+**The practice run has no endpoint.** On the landing page a visitor can ship
+a bad release and roll it back. The obvious version, a public POST that
+writes an incident, was rejected: it needs rate limits, clean-up and a way to
+keep visitors' incidents apart, and it fails while the free server sleeps.
+Instead the alert code moved to `@opslens/alert-rules`, and the run happens in
+the browser with made-up traffic. One second stands for one minute, so the
+3-minute rule is kept and the alert still opens about 5 seconds after the
+release.
+
 **One set of zod schemas for both apps.** `@opslens/shared-types` holds the
 wire contracts. Fastify validates requests and responses with them, and the
 web client parses every response with the same schemas. Adding `metricId` to

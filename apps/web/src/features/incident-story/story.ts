@@ -17,13 +17,17 @@ export function headline({ alert, impact }: Incident): string {
   return `${what} ${gap < 1 ? "right" : plural(gap, "minute")} after ${impact.suspect.version} shipped`;
 }
 
+export function releaseStep(release: { version: string; deployedAt: string }, environment: string): StoryStep {
+  return { key: "release", at: Date.parse(release.deployedAt), label: `${release.version} ships`, detail: `to ${environment}`, markerLabel: release.version, tone: "release" };
+}
+
 export function storySteps({ alert, impact }: Incident): StoryStep[] {
   const { breach, suspect, followUp } = impact;
   if (!breach) return [];
   const show = (v: number) => formatMetricValue(v, alert.metricName);
   const steps: StoryStep[] = [];
   if (suspect) {
-    steps.push({ key: "release", at: Date.parse(suspect.deployedAt), label: `${suspect.version} ships`, detail: `to ${alert.environmentName}`, markerLabel: suspect.version, tone: "release" });
+    steps.push(releaseStep(suspect, alert.environmentName));
   }
   steps.push({
     key: "breach",

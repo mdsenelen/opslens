@@ -25,6 +25,7 @@
 }
 
 .connecting .dot,
+.waking .dot,
 .reconnecting .dot {
   border: 2px solid var(--warning-fg);
   animation: pulse 1.4s ease-in-out infinite;

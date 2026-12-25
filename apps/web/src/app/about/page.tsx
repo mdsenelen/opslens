@@ -8,6 +8,8 @@ export const metadata: Metadata = { title: "How it works" };
 const REPO = "https://github.com/mdsenelen/opslens";
 
 const DECISIONS = [
+  { title: "The practice run has no server", why: "Break it yourself runs in your browser with the same alert code as the API. A public button that writes data would need limits against abuse, and visitors would see each other's incidents." },
+  { title: "Show saved data first, live data second", why: "The free server sleeps when nobody visits. The first page shows the last good answer at once and replaces it when the server is awake." },
   { title: "Live updates over Server-Sent Events, not WebSockets", why: "Updates only travel from server to browser, and the browser reconnects by itself." },
   { title: "Hand-written SQL, not an ORM", why: "The interesting queries, such as matching a release to an alert, are easier to review and measure as SQL." },
   { title: "One set of schemas for both apps", why: "The API validates its answers and the web app checks them against the same definitions, so the two cannot drift apart." },
@@ -41,7 +43,7 @@ export default function AboutPage() {
         <Panel title="What is simulated">
           <p>
             The online shop, its traffic and its releases. On the hosted demo a bad release ships every three hours, is rolled back, and a healthy release follows, so not
-            every release is guilty.
+            every release is guilty. In Break it yourself, only the traffic is made up.
           </p>
         </Panel>
         <Panel title="What is real">

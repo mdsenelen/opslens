@@ -17,10 +17,11 @@ export type RealtimeConnectionState = "connecting" | "open" | "reconnecting" | "
  * provide: a user-visible "lost" state after repeated consecutive
  * failures (not the first blip), and a resync-from-REST call on every
  * reconnect (not just the first connect) rather than trying to replay
- * events that arrived while disconnected. See
+ * events that arrived while disconnected. A screen whose first render may
+ * be a saved copy asks for the resync on the first connect too. See
  * docs/spec/06-realtime-architecture.md for the full reasoning.
  */
-export function useRealtimeAlerts(serviceId: string | undefined, onAlertChange: (alert: Alert) => void, onResync: () => void): RealtimeConnectionState {
+export function useRealtimeAlerts(serviceId: string | undefined, onAlertChange: (alert: Alert) => void, onResync: () => void, { resyncOnFirstConnect = false } = {}): RealtimeConnectionState {
   const [state, setState] = useState<RealtimeConnectionState>("connecting");
   const failureCountRef = useRef(0);
   const onAlertChangeRef = useRef(onAlertChange);
@@ -41,7 +42,7 @@ export function useRealtimeAlerts(serviceId: string | undefined, onAlertChange: 
     let hasConnectedOnce = false;
 
     source.addEventListener("open", () => {
-      if (hasConnectedOnce) onResyncRef.current();
+      if (hasConnectedOnce || resyncOnFirstConnect) onResyncRef.current();
       hasConnectedOnce = true;
       failureCountRef.current = 0;
       setState("open");
@@ -62,7 +63,7 @@ export function useRealtimeAlerts(serviceId: string | undefined, onAlertChange: 
     };
 
     return () => source.close();
-  }, [serviceId]);
+  }, [serviceId, resyncOnFirstConnect]);
 
   return state;
 }

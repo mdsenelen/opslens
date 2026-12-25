@@ -21,14 +21,14 @@ export type ServiceListQuery = Partial<z.output<typeof serviceListQuerySchema>>;
 const serviceListResponseSchema = paginatedSchema(serviceListItemSchema);
 export type ServiceListResponse = z.infer<typeof serviceListResponseSchema>;
 
-export async function getServices(query: ServiceListQuery = {}): Promise<ServiceListResponse | ApiError> {
-  return fetchApi(`/api/services${toQueryString(query)}`, serviceListResponseSchema);
+export async function getServices(query: ServiceListQuery = {}, init?: RequestInit): Promise<ServiceListResponse | ApiError> {
+  return fetchApi(`/api/services${toQueryString(query)}`, serviceListResponseSchema, init);
 }
 
 export async function getService(serviceId: string): Promise<ServiceDetail | ApiError> {
   return fetchApi(`/api/services/${serviceId}`, serviceDetailSchema);
 }
 
-export async function getServiceHealth(): Promise<ServiceHealth | ApiError> {
-  return fetchApi("/api/services/health", serviceHealthSchema);
+export async function getServiceHealth(init?: RequestInit): Promise<ServiceHealth | ApiError> {
+  return fetchApi("/api/services/health", serviceHealthSchema, init);
 }

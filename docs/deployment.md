@@ -55,7 +55,26 @@ In Render, set `WEB_ORIGIN` to the Vercel production URL (for example
 only origin the API accepts, for normal requests and for the live SSE
 stream.
 
-## 5. Optional: keep the API awake
+## 5. How the site opens while the API sleeps
+
+The landing page asks for its data with `savedCopy()`
+(`apps/web/src/lib/api-client.ts`): Next.js answers with the last good
+response and fetches a newer one in the background. When the API answers
+the browser, the page replaces the saved numbers with live ones. Until then
+the badge says so. This is on when `VERCEL` is set, or locally with
+`OPSLENS_SAVED_COPY=1`. Other pages still wait for the API and show the
+loading screen.
+
+Measured on 25 December 2026 with a local production build and a proxy that
+held every API request for 20 seconds: the incident appeared after 0.6 s
+with the saved copy and after 20.2 s without it (one run each). The hosted
+page took 43.7 s on its first request that day, before this change.
+
+`vercel.json` runs the server rendering in Frankfurt (`fra1`), next to the
+API. Vercel's default is Washington, D.C., which sent every API call across
+the Atlantic.
+
+## 6. Optional: keep the API awake
 
 Render's free tier stops the API after about 15 idle minutes, and the
 next visitor waits while it starts (often around a minute). Nothing is
@@ -63,8 +82,8 @@ lost while it sleeps: on start it writes the minutes it missed and
 replays the alert evaluator over any incident in that gap.
 
 `.github/workflows/keep-demo-awake.yml` pings the API to make that wait
-rarer. It uses this project's own Render URL; for another deployment, set
-the repository variable `DEMO_API_URL` and change the repository name in the
+rarer, then opens the site to renew the saved copy. It uses this project's own Render URL; for another deployment, set
+the repository variables `DEMO_API_URL` and `DEMO_SITE_URL` and change the repository name in the
 workflow. GitHub runs scheduled workflows late or skips them, so this does
 not guarantee an awake API. An external uptime monitor that requests
 `/api/ping` every 10 minutes is more dependable. Check Render's current

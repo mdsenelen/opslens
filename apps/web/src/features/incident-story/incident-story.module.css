@@ -174,6 +174,39 @@
   background: var(--accent-hover);
 }
 
+.replay[aria-disabled="true"] {
+  color: var(--text-muted);
+  background: var(--surface-muted);
+  cursor: default;
+}
+
+.urgent,
+.urgent:hover {
+  background: var(--chart-threshold);
+}
+
+.drillIntro {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.drillIntro h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.drillIntro p {
+  max-width: 68ch;
+  /* Two lines, so the chart does not jump as the message changes. */
+  min-height: 2lh;
+}
+
+.drillNote {
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
+
 .slider {
   width: 100%;
   margin: 0.35rem 0 0;

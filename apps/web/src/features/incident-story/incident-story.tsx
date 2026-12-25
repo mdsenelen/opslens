@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type CSSProperties } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Incident } from "@/lib/alerts-client";
-import { formatLimit, formatMetricValue, formatUtcDay, formatUtcTime, metricLabel } from "@/lib/metric-format";
+import { formatMetricValue, formatUtcDay, formatUtcTime, metricLabel } from "@/lib/metric-format";
+import { IncidentPlot } from "./incident-plot";
 import { headline, storySteps } from "./story";
+import { StorySteps } from "./story-steps";
 import styles from "./incident-story.module.css";
 
 const REPLAY_MS = 9_000;
@@ -52,15 +54,8 @@ export function IncidentStory({ incident, showAlertLink = false }: { incident: I
 
   if (!breach || points.length < 2) return null;
 
-  const start = Date.parse(points[0]!.ts);
-  const end = Date.parse(points[lastIndex]!.ts);
   const current = points[index]!;
   const now = Date.parse(current.ts);
-  const top = Math.max(breach.worst, alert.rule.threshold) * 1.15;
-  const x = (t: number) => ((t - start) / (end - start)) * 100;
-  const y = (v: number) => 100 - (v / top) * 100;
-  const line = points.slice(0, index + 1).map((p, i) => `${i ? "L" : "M"}${x(Date.parse(p.ts)).toFixed(2)} ${y(p.value).toFixed(2)}`).join("");
-  const isOver = alert.rule.comparator.startsWith("g") ? current.value > alert.rule.threshold : current.value < alert.rule.threshold;
   const show = (v: number) => formatMetricValue(v, alert.metricName);
   const isOpen = breach.endedAt === null;
   const chartParams = new URLSearchParams({ environment: alert.environmentName, start: points[0]!.ts, end: points[lastIndex]!.ts });
@@ -81,34 +76,15 @@ export function IncidentStory({ incident, showAlertLink = false }: { incident: I
       </div>
 
       <div className={styles.figure}>
-        <div className={styles.readout}>
-          <span className={styles.readoutLabel}>
-            {metricLabel(alert.metricName)} at {formatUtcTime(current.ts)}
-          </span>
-          <span className={`${styles.readoutValue} ${isOver ? styles.isOver : ""}`}>
-            {show(current.value)} <span className={styles.readoutState}>{isOver ? "past the limit" : "normal"}</span>
-          </span>
-        </div>
-
-        <div className={styles.plot} aria-hidden="true">
-          <svg className={styles.svg} viewBox="0 0 100 100" preserveAspectRatio="none">
-            <rect className={styles.breach} x={x(Date.parse(breach.startedAt))} y="0" height="100" width={Math.max(0, Math.min(x(now), x(breach.endedAt ? Date.parse(breach.endedAt) : end)) - x(Date.parse(breach.startedAt)))} />
-            <line className={styles.limit} x1="0" x2="100" y1={y(alert.rule.threshold)} y2={y(alert.rule.threshold)} />
-            {steps.filter((s) => s.tone === "release" && s.at <= now).map((s) => (
-              <line key={s.key} className={styles.marker} x1={x(s.at)} x2={x(s.at)} y1="0" y2="100" />
-            ))}
-            <path className={styles.line} d={line} />
-          </svg>
-          <span className={styles.limitLabel} style={{ top: `${y(alert.rule.threshold)}%` }}>
-            Alert limit {formatLimit(alert.rule.threshold, alert.metricName)}
-          </span>
-          {steps.filter((s) => s.tone === "release" && s.at <= now).map((s) => (
-            <span key={s.key} className={`${styles.markerLabel} ${s.key === "release" ? styles.before : ""}`} style={{ left: `${x(s.at)}%` }}>
-              {s.markerLabel}
-            </span>
-          ))}
-          <span className={`${styles.dot} ${isOver ? styles.dotOver : ""}`} style={{ left: `${x(now)}%`, top: `${y(current.value)}%` }} />
-        </div>
+        <IncidentPlot
+          metricName={alert.metricName}
+          rule={alert.rule}
+          points={points}
+          index={index}
+          top={breach.worst}
+          breach={breach}
+          markers={steps.filter((s) => s.tone === "release")}
+        />
 
         <div className={styles.controls}>
           <input
@@ -138,15 +114,7 @@ export function IncidentStory({ incident, showAlertLink = false }: { incident: I
         </div>
       </div>
 
-      <ol className={styles.steps} style={{ "--steps": steps.length } as CSSProperties}>
-        {steps.map((step) => (
-          <li key={step.key} className={`${styles.step} ${styles[step.tone]}`} data-reached={step.at <= now}>
-            <time dateTime={new Date(step.at).toISOString()}>{formatUtcTime(step.at)}</time>
-            <strong>{step.label}</strong>
-            <span>{step.detail}</span>
-          </li>
-        ))}
-      </ol>
+      <StorySteps steps={steps} now={now} />
 
       <div className={styles.links}>
         <Link className={styles.primary} href={`/services/${alert.serviceId}/metrics/${alert.rule.metricId}?${chartParams.toString()}`}>

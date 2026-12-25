@@ -19,6 +19,21 @@ export function isApiError(result: unknown): result is ApiError {
 }
 
 /**
+ * Fetch options for the landing page: answer at once with the last good
+ * response and fetch a newer one in the background. The free host puts the
+ * API to sleep, and waiting for it to wake held the first page for 44
+ * seconds. Next.js only stores successful responses, so an outage never
+ * replaces good data. The page asks for live data as soon as the API
+ * answers the browser (fleet-overview.tsx).
+ *
+ * On for the hosted demo only: locally and in tests, a saved response from
+ * before the last reseed would point at rows that no longer exist.
+ */
+export function savedCopy(): RequestInit {
+  return process.env.VERCEL || process.env.OPSLENS_SAVED_COPY ? { cache: "force-cache", next: { revalidate: 60 } } : {};
+}
+
+/**
  * The API-client boundary: every module-specific fetcher (services-client,
  * metrics-client, alerts-client, deployments-client) calls through this
  * instead of `fetch` directly, so every failure mode — network failure,
@@ -47,6 +62,8 @@ export async function fetchApi<T>(path: string, schema: z.ZodType<T>, init?: Req
 
   const parsed = schema.safeParse(await response.json());
   if (!parsed.success) {
+    // A copy saved before the last deploy may have an older shape.
+    if (init?.cache === "force-cache") return fetchApi(path, schema);
     return { kind: "validation", message: parsed.error.message };
   }
   return parsed.data;

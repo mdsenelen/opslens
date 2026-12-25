@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 // The base URL is read once at module load, so each case stubs the
 // environment first and then imports a fresh copy of the module.
@@ -31,5 +32,28 @@ describe("api-client base URL", () => {
 
   it("falls back to the local API when neither is set", async () => {
     expect(await fetchedUrl({ OPSLENS_API_URL: undefined, NEXT_PUBLIC_OPSLENS_API_URL: undefined })).toBe("http://localhost:4000/api/ping");
+  });
+});
+
+describe("savedCopy", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("is used on the hosted demo only", async () => {
+    const { savedCopy } = await import("./api-client");
+    vi.stubEnv("VERCEL", undefined);
+    expect(savedCopy()).toEqual({});
+    vi.stubEnv("VERCEL", "1");
+    expect(savedCopy()).toEqual({ cache: "force-cache", next: { revalidate: 60 } });
+  });
+
+  it("asks the API again when the saved copy has an outdated shape", async () => {
+    const { fetchApi } = await import("./api-client");
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => Response.json(init.cache === "force-cache" ? { old: 1 } : { fresh: 1 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await fetchApi("/x", z.object({ fresh: z.number() }), { cache: "force-cache" })).toEqual({ fresh: 1 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

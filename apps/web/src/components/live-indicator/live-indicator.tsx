@@ -1,10 +1,11 @@
 import styles from "./live-indicator.module.css";
 
-export type LiveState = "connecting" | "open" | "reconnecting" | "lost";
+export type LiveState = "connecting" | "waking" | "open" | "reconnecting" | "lost";
 
 const LABEL: Record<LiveState, string> = {
   open: "Live",
   connecting: "Connecting to live updates…",
+  waking: "Saved data, live server waking up…",
   reconnecting: "Reconnecting…",
   lost: "Live updates paused",
 };
