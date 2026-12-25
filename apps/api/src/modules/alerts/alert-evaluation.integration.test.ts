@@ -5,7 +5,7 @@ import { runAlertEvaluation } from "./alert-evaluation-job";
 
 // Requires a real Postgres: `pnpm db:up && pnpm --filter @opslens/api
 // migrate:up`, then `pnpm --filter @opslens/api test:integration`. Proves
-// two things the pure evaluateRule unit tests (alert-evaluator.test.ts)
+// two things the pure evaluateRule unit tests (packages/alert-rules)
 // can't: that the recency-tolerance fix actually fires against realistic
 // ingested rows (not hand-built point objects that can encode the same
 // wrong assumption as the code under test), and that the partial unique
@@ -23,7 +23,7 @@ const DURATION_SECONDS = 180;
 // evaluateRule requires the earliest surviving point to sit at-or-before
 // the window start, while the window filter itself requires >= that same
 // start — so real coverage needs a point sitting exactly on the boundary
-// (this is why alert-evaluator.test.ts's own fixtures use `point(180, ...)`
+// (this is why packages/alert-rules's own fixtures use `point(180, ...)`
 // for a 180s-duration rule, not 175 or 185). Seeding points relative to the
 // same `evaluatedAt` the test later passes to runAlertEvaluation —  instead
 // of two independent wall-clock reads — is what makes that boundary exact

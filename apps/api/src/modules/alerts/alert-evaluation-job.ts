@@ -1,6 +1,6 @@
+import { evaluateRule } from "@opslens/alert-rules";
 import type { Alert } from "@opslens/shared-types";
 import type { Database } from "../../infra/db/pool";
-import { evaluateRule } from "./alert-evaluator";
 
 export type AlertChangeListener = (alert: Alert) => void;
 

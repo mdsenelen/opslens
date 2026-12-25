@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findBreach } from "./alert-impact";
+import { findBreach } from "./find-breach";
 
 const rule = { comparator: "gt", threshold: 5, durationSeconds: 180 } as const;
 const t0 = Date.parse("2026-01-01T12:00:00.000Z");

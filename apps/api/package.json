@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@fastify/cors": "^11.3.0",
+    "@opslens/alert-rules": "workspace:*",
     "@opslens/shared-types": "workspace:*",
     "fastify": "^5.12.0",
     "fastify-type-provider-zod": "^7.0.0",

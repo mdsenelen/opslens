@@ -1,59 +1,17 @@
+import { findBreach, type EvaluationPoint } from "@opslens/alert-rules";
 import type { AlertComparator, alertImpactSchema } from "@opslens/shared-types";
 import type { z } from "zod";
 import type { Database } from "../../infra/db/pool";
-import { violates, type EvaluationPoint } from "./alert-evaluator";
 
 type AlertImpact = z.infer<typeof alertImpactSchema>;
-type Breach = { startedAt: Date; endedAt: Date | null; baseline: number | null; worst: number };
 
 const MINUTE = 60_000;
 
 /** A release further than this before the breach is not offered as a suspect. */
 export const SUSPECT_LOOKBACK_MS = 60 * MINUTE;
-const BASELINE_MS = 30 * MINUTE;
 const CONTEXT_MS = 15 * MINUTE;
 const FETCH_BEFORE_MS = SUSPECT_LOOKBACK_MS + 45 * MINUTE;
 const FETCH_AFTER_MS = 3 * 60 * MINUTE;
-
-/**
- * The run of points past the limit that made this alert fire.
- *
- * An alert fires only after the rule's whole window has been violated, so
- * firedAt trails the real start of the problem. Comparing a deployment with
- * firedAt would overstate the gap, which is why the run is walked back to
- * its first violating point. Returns null when the stored points show no
- * violation around firedAt.
- */
-export function findBreach(rule: { comparator: AlertComparator; threshold: number; durationSeconds: number }, points: EvaluationPoint[], firedAt: Date): Breach | null {
-  const isBad = (i: number) => violates(rule, points[i]!.value);
-  const earliest = firedAt.getTime() - rule.durationSeconds * 1000;
-  let anchor = -1;
-  for (let i = 0; i < points.length && points[i]!.ts <= firedAt; i++) {
-    if (points[i]!.ts.getTime() >= earliest && isBad(i)) anchor = i;
-  }
-  if (anchor === -1) return null;
-
-  let first = anchor;
-  while (first > 0 && isBad(first - 1)) first--;
-  let last = anchor;
-  while (last < points.length - 1 && isBad(last + 1)) last++;
-
-  const startedAt = points[first]!.ts;
-  const before = points
-    .slice(0, first)
-    .filter((p) => p.ts.getTime() >= startedAt.getTime() - BASELINE_MS)
-    .map((p) => p.value)
-    .sort((a, b) => a - b);
-  const values = points.slice(first, last + 1).map((p) => p.value);
-  const higherIsWorse = rule.comparator === "gt" || rule.comparator === "gte";
-  return {
-    startedAt,
-    endedAt: points[last + 1]?.ts ?? null,
-    // The median, so one noisy minute does not move "normal".
-    baseline: before.length ? before[Math.floor(before.length / 2)]! : null,
-    worst: higherIsWorse ? Math.max(...values) : Math.min(...values),
-  };
-}
 
 type DeploymentRow = { id: string; version: string; deployed_at: Date };
 const deployment = (r: DeploymentRow) => ({ id: r.id, version: r.version, deployedAt: r.deployed_at.toISOString() });

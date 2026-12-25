@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@opslens/alert-rules": "workspace:*",
     "@opslens/shared-types": "workspace:*",
     "next": "16.3.1",
     "react": "19.2.8",

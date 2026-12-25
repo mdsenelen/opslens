@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evaluateRule } from "./alert-evaluator";
+import { evaluateRule } from "./evaluate-rule";
 
 const now = new Date("2026-08-20T12:00:00.000Z");
 const point = (secondsAgo: number, value: number) => ({ ts: new Date(now.getTime() - secondsAgo * 1000), value });
